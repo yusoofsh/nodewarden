@@ -137,9 +137,11 @@ function readCipherArchivedAt(source: any, fallback: string | null = null): stri
   return archived.present ? normalizeCipherTimestamp(archived.value) : fallback;
 }
 
-export function readCipherRevisionDate(source: any): string | null {
+// Returns the client's revision verbatim: isStaleCipherUpdate() needs the
+// original string to tell a whole-second value from an explicit fraction.
+export function readCipherRevisionDate(source: any): unknown {
   const revision = getAliasedProp(source, ['lastKnownRevisionDate', 'LastKnownRevisionDate']);
-  return revision.present ? normalizeCipherTimestamp(revision.value) : null;
+  return revision.present ? revision.value : null;
 }
 
 export function isStaleCipherUpdate(existingUpdatedAt: string, clientRevisionDate: unknown): boolean {
@@ -147,7 +149,8 @@ export function isStaleCipherUpdate(existingUpdatedAt: string, clientRevisionDat
   if (!normalizedRevisionDate) return false;
   const existingTs = Date.parse(existingUpdatedAt);
   const clientTs = Date.parse(normalizedRevisionDate);
-  // The Bitwarden SDK sends whole seconds. An explicit fractional part, including .000, keeps its precision.
+  // Bitwarden clients send whole seconds without a fraction. Compare those at
+  // second precision; an explicit fractional part keeps its millisecond precision.
   const wholeSeconds = typeof clientRevisionDate === 'string'
     && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/i.test(clientRevisionDate);
   if (wholeSeconds) return Math.floor(existingTs / 1000) * 1000 > clientTs;
