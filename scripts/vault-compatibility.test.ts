@@ -140,18 +140,43 @@ test('invalid bulk requests are rejected without changing vault items', async (c
   assert.equal((await f.storage.getCipherForUser(id, owner))?.deletedAt, null);
 });
 
-test('stale updates less than a second apart cannot bypass checks with attachment metadata', async (ctx) => {
+test('stale updates from an earlier second cannot bypass checks with attachment metadata', async (ctx) => {
   const f = await fixture(ctx);
   await f.storage.saveAttachment(f.attachment);
   await f.storage.saveCipher({ ...f.base, updatedAt: '2026-10-04T00:00:00.001Z' });
   const response = await f.route(`/api/ciphers/${id}`, 'PUT', {
-    name: await encrypt('Stale title'), lastKnownRevisionDate: revision,
+    name: await encrypt('Stale title'), lastKnownRevisionDate: '2026-10-03T23:59:59.999Z',
     attachments2: { [attachmentId]: { fileName: await encrypt('Stale file') } },
   });
   assert.equal(response.status, 400);
   assert.equal((await f.storage.getCipherForUser(id, owner))?.name, f.base.name);
   assert.equal((await f.storage.getAttachment(attachmentId))?.fileName, f.attachment.fileName);
   assert.equal(f.notifications.length, 0);
+});
+
+test('the browser extension whole-second revision saves when the stored revision has milliseconds', async (ctx) => {
+  const f = await fixture(ctx);
+  await f.storage.saveCipher({ ...f.base, updatedAt: '2026-10-04T00:00:00.493Z' });
+  // Browser extension 2026.11 sends lastKnownRevisionDate without a fraction.
+  const name = await encrypt('Saved by the extension');
+  const response = await f.route(`/api/ciphers/${id}`, 'PUT', {
+    type: 1, name, login: { uris: [], httpAuthenticationEnabled: false },
+    lastKnownRevisionDate: '2026-10-04T00:00:00Z',
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await f.storage.getCipherForUser(id, owner))?.name, name);
+});
+
+test('a revision that only drops a fraction is still a conflict', async (ctx) => {
+  const f = await fixture(ctx);
+  await f.storage.saveCipher({ ...f.base, updatedAt: '2026-10-04T00:00:00.493Z' });
+  const response = await f.route(`/api/ciphers/${id}`, 'PUT', {
+    type: 1, name: await encrypt('Stale title'),
+    login: { uris: [], httpAuthenticationEnabled: false },
+    lastKnownRevisionDate: '2026-10-04T00:00:00.000Z',
+  });
+  assert.equal(response.status, 400);
+  assert.equal((await f.storage.getCipherForUser(id, owner))?.name, f.base.name);
 });
 
 test('a write conflict detected after reading leaves attachment metadata untouched', async (ctx) => {
