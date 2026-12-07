@@ -66,3 +66,6 @@ security-audits/
 .mcp.json
 opencode.jsonc
 .cursor/
+
+# Wrangler worker build output
+.tmp-worker/
