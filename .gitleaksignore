@@ -1,0 +1,22 @@
+# False positives: test placeholders (Base64 of plain words) and code identifiers,
+# some in a .tmp-worker build folder that was committed once and later removed.
+009c4b6d22757917fda7e2687b8596af5b899805:scripts/emergency-access.test.ts:generic-api-key:162
+009c4b6d22757917fda7e2687b8596af5b899805:scripts/emergency-access.test.ts:generic-api-key:286
+009c4b6d22757917fda7e2687b8596af5b899805:scripts/emergency-access.test.ts:generic-api-key:72
+009c4b6d22757917fda7e2687b8596af5b899805:src/handlers/emergency-access.ts:generic-api-key:293
+1925b559d07441f7315568463481021b84033349:scripts/account-keys-v2.test.ts:generic-api-key:267
+1925b559d07441f7315568463481021b84033349:scripts/account-keys-v2.test.ts:generic-api-key:275
+1925b559d07441f7315568463481021b84033349:scripts/account-keys-v2.test.ts:generic-api-key:279
+1925b559d07441f7315568463481021b84033349:scripts/smoke-dev.mjs:generic-api-key:461
+1925b559d07441f7315568463481021b84033349:scripts/smoke-dev.mjs:generic-api-key:487
+1925b559d07441f7315568463481021b84033349:src/utils/account-keys.ts:generic-api-key:109
+7bdac1aac60bf955edfe26982eeee0adea1ebd82:scripts/smoke-dev.mjs:generic-api-key:184
+7bdac1aac60bf955edfe26982eeee0adea1ebd82:scripts/smoke-dev.mjs:generic-api-key:197
+983919a859c0b8af09e18f6404063ff886e075a3:.tmp-worker/index.js.map:generic-api-key:7
+983919a859c0b8af09e18f6404063ff886e075a3:.tmp-worker/index.js:generic-api-key:14484
+983919a859c0b8af09e18f6404063ff886e075a3:.tmp-worker/index.js:generic-api-key:27030
+983919a859c0b8af09e18f6404063ff886e075a3:.tmp-worker/index.js:generic-api-key:27039
+ca26d55255ae8416695fd275e61f80d9fd011af6:scripts/smoke-dev.mjs:generic-api-key:141
+ca26d55255ae8416695fd275e61f80d9fd011af6:scripts/smoke-dev.mjs:generic-api-key:176
+d0e0dd2929faa64fc816a42a7a1b5f9e603d3136:scripts/smoke-dev.mjs:generic-api-key:312
+d0e0dd2929faa64fc816a42a7a1b5f9e603d3136:scripts/smoke-dev.mjs:generic-api-key:316
